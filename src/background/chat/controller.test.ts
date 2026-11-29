@@ -364,7 +364,10 @@ describe("CF-2/CF-3 createChatController", () => {
 
       const errorMsg = port.messages.find((m) => m.type === "streamError");
       if (errorMsg && errorMsg.type === "streamError") {
-        expect(errorMsg.reason).toBe("Connection refused");
+        // The provider failure is described as such (CF-3.3), not echoed raw
+        expect(errorMsg.reason).toContain("AI provider");
+        expect(errorMsg.reason).toContain("https://api.example.com");
+        expect(errorMsg.reason).not.toBe("Connection refused");
         expect(errorMsg.partialContent).toBe("Partial");
         expect(errorMsg.canRetry).toBe(true);
       }
@@ -897,6 +900,72 @@ describe("CF-2/CF-3 createChatController", () => {
 // ---------------------------------------------------------------------------
 // CF-3.2 / CF-3.3 retry semantics (Q6 decision) and SF-1 cached confidence
 // ---------------------------------------------------------------------------
+
+describe("CF-3.3 provider failures are reported as provider failures", () => {
+  const REFUSED: StreamChatCompletionResult = {
+    ok: false,
+    reason: "network",
+    detail: "NetworkError when attempting to fetch resource.",
+    partialContent: "",
+  };
+
+  async function connectAndLoad(ctx: TestContext): Promise<(msg: unknown) => void> {
+    ctx.controller.handleConnect(ctx.port);
+    const listener = ctx.port.messageListeners[0];
+    listener({ type: "init", tabId: 42 });
+    await vi.waitFor(() => expect(ctx.port.messages.some((m) => m.type === "contextLoaded")).toBe(true));
+    return listener;
+  }
+
+  const lastError = (ctx: TestContext) =>
+    [...ctx.port.messages].reverse().find((m) => m.type === "streamError") as { reason: string; canRetry: boolean };
+
+  it("Summarize with Ollama not running says Ollama is unreachable, not that the page could not be read", async () => {
+    const ctx = setup({ settings: createMockSettings({ baseUrl: OLLAMA_URL }), streamResult: REFUSED });
+    const listener = await connectAndLoad(ctx);
+
+    listener({ type: "summarize" });
+    await vi.waitFor(() => expect(ctx.port.messages.some((m) => m.type === "streamError")).toBe(true));
+
+    const err = lastError(ctx);
+    expect(err.reason).toContain("Ollama");
+    expect(err.reason).toContain(OLLAMA_URL);
+    expect(err.reason).not.toContain("NetworkError");
+    expect(err.reason.toLowerCase()).not.toContain("extract");
+    expect(err.canRetry).toBe(true);
+    // Not an extraction problem: the page itself was read fine
+    expect(ctx.port.messages.some((m) => m.type === "contextError")).toBe(false);
+  });
+
+  it("a follow-up question with Ollama not running gets the same provider message", async () => {
+    const ctx = setup({ settings: createMockSettings({ baseUrl: OLLAMA_URL }), streamResult: REFUSED });
+    const listener = await connectAndLoad(ctx);
+
+    listener({ type: "sendMessage", text: "What is this?" });
+    await vi.waitFor(() => expect(ctx.port.messages.some((m) => m.type === "streamError")).toBe(true));
+
+    expect(lastError(ctx).reason).toContain("Ollama");
+  });
+
+  it("Retry after starting Ollama works: the provider message does not change retry accounting", async () => {
+    let calls = 0;
+    const ctx = setup({ settings: createMockSettings({ baseUrl: OLLAMA_URL }) });
+    (ctx.mockClient.streamChatCompletion as ReturnType<typeof vi.fn>).mockImplementation(
+      async (req: StreamChatCompletionRequest): Promise<StreamChatCompletionResult> => {
+        calls++;
+        if (calls === 1) return REFUSED;
+        req.onToken("ok");
+        return { ok: true, content: "ok" };
+      },
+    );
+    const listener = await connectAndLoad(ctx);
+
+    listener({ type: "summarize" });
+    await vi.waitFor(() => expect(ctx.port.messages.some((m) => m.type === "streamError")).toBe(true));
+    listener({ type: "retry" });
+    await vi.waitFor(() => expect(ctx.port.messages.some((m) => m.type === "streamEnd")).toBe(true));
+  });
+});
 
 describe("CF-3.3 retry accounting — controller is the single source of truth", () => {
   it("disables retry on the third consecutive summarize failure (same rule as the Q&A path)", async () => {

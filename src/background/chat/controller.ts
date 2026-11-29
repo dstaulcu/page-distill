@@ -26,6 +26,7 @@ import type {
 import { fitConversationToBudget, fitArticlesToBudget, computeBudgetChars, computeArticleBudgetChars, computeKeptPercent, DEFAULT_CONTEXT_WINDOW_TOKENS } from "./context-budget";
 import { makeExcerpt } from "./excerpt";
 import { shortenLinkUrls } from "./link-shortener";
+import { describeProviderFailure } from "./provider-errors";
 import type { Logger } from "@shared/logger";
 import { noopLogger } from "@shared/logger";
 
@@ -594,7 +595,7 @@ export function createChatController(opts: CreateChatControllerOptions): ChatCon
             }
             send({
               type: "streamError",
-              reason: result.detail,
+              reason: describeProviderFailure(result, settings.ai),
               partialContent: result.partialContent,
               canRetry,
             });
@@ -805,7 +806,7 @@ export function createChatController(opts: CreateChatControllerOptions): ChatCon
             }
             send({
               type: "streamError",
-              reason: result.detail,
+              reason: describeProviderFailure(result, settings.ai),
               partialContent: result.partialContent,
               canRetry,
             });

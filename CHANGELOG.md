@@ -9,6 +9,9 @@ version heading and publishes them in the release notes.
 
 ## [Unreleased]
 
+### Changed
+- When the AI provider can't be reached (for example Ollama isn't running), the error now says so, names the address it tried and what to do, instead of showing the browser's "NetworkError when attempting to fetch resource.". Timeouts and HTTP errors (bad API key, unknown model, rate limit, server error) are explained the same way.
+
 ## [4.2.0] - 2026-11-26
 
 ### Added

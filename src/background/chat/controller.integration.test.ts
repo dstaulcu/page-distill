@@ -618,7 +618,8 @@ describe("CF-2/CF-3 Sidebar ↔ Chat Controller Port Communication (Integration)
       const errorMsg = port.messages.find((m) => m.type === "streamError");
       expect(errorMsg).toBeDefined();
       if (errorMsg && errorMsg.type === "streamError") {
-        expect(errorMsg.reason).toBe("Connection lost");
+        expect(errorMsg.reason).toContain("AI provider");
+        expect(errorMsg.reason.toLowerCase()).toContain("lost");
         expect(errorMsg.partialContent).toBe("Partial response");
         expect(errorMsg.canRetry).toBe(true);
       }
