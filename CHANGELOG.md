@@ -9,6 +9,8 @@ version heading and publishes them in the release notes.
 
 ## [Unreleased]
 
+## [4.2.1] - 2026-11-29
+
 ### Changed
 - When the AI provider can't be reached (for example Ollama isn't running), the error now says so, names the address it tried and what to do, instead of showing the browser's "NetworkError when attempting to fetch resource.". Timeouts and HTTP errors (bad API key, unknown model, rate limit, server error) are explained the same way.
 
@@ -79,6 +81,7 @@ extraction, and encrypted API-key storage. Includes a Settings link in the Help 
 for the picker recovery hint after a cached session. Builds 4.0.1 to 4.0.3 were local packaging
 runs, so no separate version bumps were committed.
 
-[Unreleased]: https://github.com/dstaulcu/page-distill/compare/v4.2.0...HEAD
+[Unreleased]: https://github.com/dstaulcu/page-distill/compare/v4.2.1...HEAD
+[4.2.1]: https://github.com/dstaulcu/page-distill/releases/tag/v4.2.1
 [4.2.0]: https://github.com/dstaulcu/page-distill/releases/tag/v4.2.0
 [4.1.1]: https://github.com/dstaulcu/page-distill/releases/tag/v4.1.1
