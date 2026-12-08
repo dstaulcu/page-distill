@@ -59,7 +59,7 @@ Open them from the sidebar (**?** then **Settings**) or from Firefox's add-on pa
 | **Base URL** | empty | Where the AI server lives, for example `http://localhost:11434` or `https://api.openai.com`. Nothing works until this and the model are set. |
 | **Model** | empty | The model to use. The list fills in once the address is right (**Refresh** reloads it). |
 | **API Key** | none | Only for hosted services. Leave empty for a local Ollama. No `Authorization` header is sent when it is empty. |
-| **Context window (tokens)** | 8192 | Ollama only. How much text the model reads at once. Long pages are shortened to fit, and the oldest chat turns are dropped first. Other providers are never trimmed. |
+| **Context window (tokens)** | 8192 | Ollama only. How much text the model reads at once. Long pages are shortened to fit, and the oldest chat turns are dropped first. Other providers are not fitted to a window, but with every provider a page is cut to its first 50,000 characters. |
 | **Site Patterns** | none | Your own rules for which part of a site to read. Your rules always win over the built-in ones (`article` on Medium, then a general guess). |
 | **Filename Pattern** | `YYYY-MM-DD-slugified-title` | How exported files are named. Tokens: `YYYY`, `MM`, `DD` (UTC date) and `slugified-title`. |
 | **Frontmatter Fields** | all six | The header lines at the top of an export: title, author, source URL, publication date, capture date, site name. |
@@ -116,6 +116,10 @@ the "sync" area to your other devices, depending on your Firefox Sync setup. The
 | **… answered 404** | The Base URL or the model name is wrong. Check both in Settings. |
 | **… stopped responding** | The server may still be loading the model. Wait a moment, then press **Retry**. A first request to a large model can be slow. |
 | **… is rate limiting requests (429)** | Wait a moment, then press **Retry**. |
+| **… reported an internal error (5xx)** | The problem is on the provider's side. Press **Retry**, or check the provider's status page. |
+| **… answered with an error (another number)** | Check the Base URL, model name and API key in Settings. The number says what the provider objected to. |
+| **The connection to … was lost while it was replying** | The server went away part way through. For Ollama, check it is still running. Otherwise check your network. Then press **Retry**. |
+| **… sent an unexpected response that could not be read** | Check that the Base URL points at an OpenAI-compatible server and that **Provider** matches it. |
 | **Retry is gone** | **Retry** stops being offered after three failures in a row. Fix the cause, then send a new message to start again. |
 | **Navigate to a web page to get started** | Browser pages such as `about:addons` cannot be read. Open an ordinary web page. |
 | The summary is about the wrong part of the page | Click **Not the right content? Pick the area** (it reads **Update selector** if you already saved one for the site), then click the part you want. It is remembered for that site. |
@@ -127,7 +131,7 @@ the "sync" area to your other devices, depending on your Firefox Sync setup. The
 Still stuck? Turn on **Enable debug logging** in Settings, then look for lines starting with `[Page Distill]`.
 Where they appear depends on the part that wrote them: the background page's console
 (`about:debugging#/runtime/this-firefox`, then **Inspect** next to Page Distill), and the developer tools
-console of the sidebar or the Settings page. Then [open an issue](https://github.com/dstaulcu/page-distill/issues).
+console of the sidebar or the Settings page, and the web page's own developer console for lines from reading the page. Then [open an issue](https://github.com/dstaulcu/page-distill/issues).
 
 ---
 

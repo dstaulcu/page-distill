@@ -9,7 +9,7 @@ This page shows the main flows as sequence diagrams. Names such as `init`, `extr
 | Part | Where | Job |
 |------|-------|-----|
 | **Background** | `src/background/main.ts` | A persistent page. Wires the factories that hold the logic: chat controller, extraction service, settings manager, export manager, secure store. |
-| **Content script** | `src/content/main.ts` | Runs in every page. Reads the page (Readability, then Markdown), runs the element picker, previews selectors. Only answers messages from the background. |
+| **Content script** | `src/content/main.ts` | Runs in every page. Reads the page (Readability, then Markdown), runs the element picker, previews selectors. Answers messages from the background; its only direct storage read is the debug-logging flag. |
 | **Sidebar** | `src/sidebar/sidebar.ts` | The chat window. Opens a port named `chat` to the background and renders what comes back. |
 | **Options page** | `src/options/options.ts` | Settings. Saves through the background, never straight to storage. |
 
@@ -93,7 +93,7 @@ sequenceDiagram
     Background->>Content: pickerActivate
     User->>Content: Click the right element on the page
     Content-->>Background: pickerResult (selector, preview text)
-    Background->>Storage: patternSave for *://hostname/*
+    Background->>Storage: save site pattern for *://hostname/* (internal call, not a message)
     Background-->>Sidebar: pickerResult ok
     Sidebar->>Background: init (read the page again with the new selector)
 ```
