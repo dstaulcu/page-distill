@@ -70,8 +70,8 @@ sequenceDiagram
     Note over Background: Build frontmatter and filename, then assemble Summary, Q&A, Content
     Background->>Downloads: download (Markdown blob, filename)
     Downloads-->>Background: started
-    Background-->>Sidebar: exportResult (filename)
-    Sidebar-->>User: "Saved <filename>"
+    Background-->>Sidebar: reply to exportRequested: exportResult (filename)
+    Sidebar-->>User: Saved (file name shown)
 ```
 
 If no box is ticked the button is disabled, and the manager answers `nothing-to-export` instead of writing a

@@ -118,7 +118,7 @@ the "sync" area to your other devices, depending on your Firefox Sync setup. The
 | **… is rate limiting requests (429)** | Wait a moment, then press **Retry**. |
 | **Retry is gone** | **Retry** stops being offered after three failures in a row. Fix the cause, then send a new message to start again. |
 | **Navigate to a web page to get started** | Browser pages such as `about:addons` cannot be read. Open an ordinary web page. |
-| The summary is about the wrong part of the page | Click **Not the right content? Pick the area**, then click the part you want. It is remembered for that site. |
+| The summary is about the wrong part of the page | Click **Not the right content? Pick the area** (it reads **Update selector** if you already saved one for the site), then click the part you want. It is remembered for that site. |
 | **Content script did not respond** or **No response from content script** | Reload the page and try again. |
 | A notice says only part of the page was read (for example "about 35%") | The page is longer than the model's context window. For Ollama, raise **Context window** if your model supports it. |
 | **Nothing to export** | Summarize first, or tick **Content** or **Q&A**. The **Export** button stays off when no box is ticked. |
