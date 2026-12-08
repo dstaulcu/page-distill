@@ -134,6 +134,8 @@ All external deps (browser APIs, fetch, crypto) are injected. The suite must pas
 ## Reference
 
 - `CHANGELOG.md` — what changed in each release (Keep a Changelog format); linked from every GitHub release
-- `README.md` — short user-facing docs (install, setup, privacy); architecture notes live here, not in the README
+- `README.md` — layered docs: users first, then administrators (settings, permissions, data, troubleshooting), then developers
+- `docs/how-it-works.md` — sequence diagrams of the main flows; update them when a message or flow changes
+- Architecture notes and conventions live in this file
 - `scripts/release.mjs` — version bump + build + packaging (`npm run release`); produces the
   unsigned `.xpi` artifacts in `web-ext-artifacts/` (git-ignored)
