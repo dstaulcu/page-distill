@@ -185,4 +185,6 @@ To try a build, open `about:debugging#/runtime/this-firefox`, click **Load Tempo
 
 ## License
 
-Private. Not published to any registry.
+The source is public on GitHub, and you are welcome to read it and run the add-on. No open-source
+license has been chosen yet, so the author keeps all rights until one is added. The add-on is not published
+to a package registry.
