@@ -73,7 +73,7 @@ Also off by default: exporting the page content and the Q&A. In the sidebar, **S
 
 | Permission | Why it is needed |
 |------------|------------------|
-| `storage` | Keeps your settings and your encrypted API key. |
+| `storage` | Keeps your settings and your API key. |
 | `downloads` | Saves exported Markdown files. |
 | `activeTab` | Lets the add-on act on the tab you are on when you click its toolbar button. |
 | All sites (`<all_urls>`) | A small script runs on every page so the add-on can read the page text when asked, and so it can reach whichever AI server address you enter. |
@@ -87,9 +87,7 @@ until you click **Summarize** or send a question. It cannot read browser pages (
 
 - *Settings* go to Firefox's extension storage (the "sync" area, falling back to local storage if that is
   full). The sidebar-only choices (which export boxes are ticked) are not saved.
-- *Your API key* goes to local extension storage, encrypted. The key that unlocks it is stored next to it
-  in the same profile. That keeps it out of the settings and out of casual view, but it does not protect it
-  from someone who can read your Firefox profile folder.
+- *Your API key* is kept apart from your other settings, in the add-on's local storage on this computer.
 - *Chats and page text* are kept in memory only, per tab. They are gone when the tab closes or the add-on
   unloads.
 - *Exports* are written to your downloads folder.

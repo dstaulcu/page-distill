@@ -118,7 +118,7 @@ sequenceDiagram
     Options->>Background: settingsChanged
     Background->>Storage: save settings (sync area, local if full)
     Options->>Background: apiKeySave (only if a key was typed)
-    Background->>Secrets: encrypt and store under an opaque apiKeyRef
+    Background->>Secrets: store the key under an opaque apiKeyRef
 ```
 
 The settings hold only `apiKeyRef`. The Settings page also asks the AI server for `/v1/models` directly to
