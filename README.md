@@ -3,7 +3,8 @@
 A Firefox add-on that summarizes the page you're reading and answers your questions about it, using an AI you choose.
 
 Page Distill is for people who read a lot of web pages and want the short version. It sits in a sidebar
-next to the page. Everything it says comes from the page you are looking at.
+next to the page and is given the text of the page you are looking at. Like any AI, it can also add things from
+its own knowledge or get things wrong, so check anything important against the page.
 
 ## What it does
 
@@ -62,7 +63,7 @@ Open them from the sidebar (**?** then **Settings**) or from Firefox's add-on pa
 | **Site Patterns** | none | Your own rules for which part of a site to read. Your rules always win over the built-in ones (`article` on Medium, then a general guess). |
 | **Filename Pattern** | `YYYY-MM-DD-slugified-title` | How exported files are named. Tokens: `YYYY`, `MM`, `DD` (UTC date) and `slugified-title`. |
 | **Frontmatter Fields** | all six | The header lines at the top of an export: title, author, source URL, publication date, capture date, site name. |
-| **Debug logging** | **off** | Writes diagnostic lines starting with `[Page Distill]` to the browser console. |
+| **Enable debug logging** (under **Debugging**) | **off** | Writes diagnostic lines starting with `[Page Distill]` to the browser console. |
 
 Also off by default: exporting the page content and the Q&A. In the sidebar, **Summary** is ticked and
 **Content** and **Q&A** are not. Export saves a file in Firefox's download folder.
@@ -98,7 +99,7 @@ until you click **Summarize** or send a question. It cannot read browser pages (
 |----|--------------|------|
 | **The AI server you configured** | The page text (at most 50,000 characters per page), your questions, the chat so far, the model name, and your API key if you set one. | When you click Summarize or send a message. |
 | The same server | A one-word test message (`test`) to the chosen model. On a paid service this counts as a request. | When you click **Test Connection**. |
-| The same server | A request for its model list (`/v1/models`). | When the Settings page opens, you change the address, or you click **Refresh**. |
+| The same server | A request for its model list (`/v1/models`), with your API key if you typed one. | When the Settings page opens, you change the address, or you click **Refresh**. |
 | The site of each page in the chat | The sidebar shows a small site icon for each page in the chat. Firefox loads it from the address it reports for that tab. | When a page appears in the chat. |
 
 With a local Ollama model, the first three never leave your computer. Firefox may copy settings kept in
@@ -121,10 +122,12 @@ the "sync" area to your other devices, depending on your Firefox Sync setup. The
 | **Content script did not respond** or **No response from content script** | Reload the page and try again. |
 | A notice says only part of the page was read (for example "about 35%") | The page is longer than the model's context window. For Ollama, raise **Context window** if your model supports it. |
 | **Nothing to export** | Summarize first, or tick **Content** or **Q&A**. The **Export** button stays off when no box is ticked. |
-| The model list is empty | Enter the Base URL first, then click **Refresh**. You can also type the model name. |
+| The model list is empty | Enter the Base URL first (and, for a hosted service, the API key), then click **Refresh**. You can also type the model name. |
 
-Still stuck? Turn on **Debug logging**, open the browser console (Ctrl+Shift+J), and look for lines starting
-with `[Page Distill]`. Then [open an issue](https://github.com/dstaulcu/page-distill/issues).
+Still stuck? Turn on **Enable debug logging** in Settings, then look for lines starting with `[Page Distill]`.
+Where they appear depends on the part that wrote them: the background page's console
+(`about:debugging#/runtime/this-firefox`, then **Inspect** next to Page Distill), and the developer tools
+console of the sidebar or the Settings page. Then [open an issue](https://github.com/dstaulcu/page-distill/issues).
 
 ---
 

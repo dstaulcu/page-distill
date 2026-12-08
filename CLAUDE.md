@@ -107,7 +107,7 @@ Four isolated contexts communicate only via typed message passing:
 - **Retry**: the controller is the single source of truth (< 3 consecutive failures); the
   sidebar keeps no counter, and a retried message appears exactly once in the prompt (CF-3.2/3.3).
 - **Context budget** (`background/chat/context-budget.ts`, CF-3.8): prompts are fitted to the configured context window (4 chars/token estimate, 25% reserved for the reply) by dropping the OLDEST conversation turns first — never the system prompt or the new message (a retried message is pinned, not droppable history). Article bodies are fitted first (CF-3.9): shortened — never dropped — by water-filling against the budget minus the pinned prompt text (`contextTruncated`). The budget applies ONLY when `settings.ai.provider === "ollama"`; OpenAI-compatible providers get an infinite budget and are never trimmed.
-- **Debug logging** (`shared/logger.ts`, SF-8): factories take an optional `logger` (default `noopLogger`); output is gated by a `getEnabled()` setting and prefixed `[Distill]`. Inject it rather than calling `console` directly.
+- **Debug logging** (`shared/logger.ts`, SF-8): factories take an optional `logger` (default `noopLogger`); output is gated by a `getEnabled()` setting and prefixed with the log prefix from branding (`[Page Distill]`, `logPrefix` in `public/_locales/en/messages.json`). Inject it rather than calling `console` directly.
 - **Markdown rendering** (`sidebar/markdown.ts`) is a security boundary: quotes are escaped and
   only http(s) links become anchors (CF-3.5). Never render untrusted text via innerHTML
   without it.
