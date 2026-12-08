@@ -125,6 +125,18 @@ export interface ConnectionTestResultPayload {
   readonly detail?: string;
 }
 
+export interface ModelsRequestPayload {
+  readonly baseUrl: string;
+  /** The key typed into the form; "" means "use the saved one" (CF-5.3). */
+  readonly apiKey: string;
+}
+
+export interface ModelsResultPayload {
+  readonly ok: boolean;
+  readonly models?: ReadonlyArray<string>;
+  readonly reason?: string;
+}
+
 export interface PatternSavePayload {
   readonly origin: string;
   readonly urlMatchPattern: string;
@@ -178,6 +190,8 @@ export interface MessagePayloadMap {
   pickerResult: PickerResultPayload;
   connectionTest: ConnectionTestPayload;
   connectionTestResult: ConnectionTestResultPayload;
+  modelsRequest: ModelsRequestPayload;
+  modelsResult: ModelsResultPayload;
   patternSave: PatternSavePayload;
   patternSaveResult: PatternSaveResultPayload;
   settingsSaveResult: SettingsSaveResultPayload;
