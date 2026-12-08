@@ -15,6 +15,7 @@ import { validateContextWindowTokens } from "@shared/context-window";
 import { getProviderUi, isAiProvider, DEFAULT_AI_PROVIDER } from "@shared/providers";
 import type { AiProvider } from "@shared/types";
 import { PRODUCT_NAME, LOG_PREFIX } from "@shared/branding";
+import { mergeSitePatterns } from "./pattern-merge";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -31,11 +32,14 @@ const SELECTOR_PREVIEW_MAX_CHARS = 500;
 interface OptionsState {
   settings: Settings | null;
   editingPatternIndex: number | null;
+  /** Site patterns as loaded or last saved, to merge against on Save (CF-6). */
+  loadedPatterns: ReadonlyArray<SitePattern>;
 }
 
 const state: OptionsState = {
   settings: null,
   editingPatternIndex: null,
+  loadedPatterns: [],
 };
 
 // SF-8: reads state.settings directly rather than caching — this module
@@ -76,15 +80,21 @@ document.addEventListener("DOMContentLoaded", async () => {
   bindEventListeners();
 });
 
+/** Reads the stored settings (sync first, then local), exactly as the settings manager does. */
+async function readStoredSettings(): Promise<Settings | null> {
+  const stored = await browser.storage.sync.get("settings");
+  let settings: Settings | null = stored?.settings as Settings ?? null;
+  if (!settings) {
+    const local = await browser.storage.local.get("settings");
+    settings = local?.settings as Settings ?? null;
+  }
+  return settings;
+}
+
 async function loadSettings(): Promise<void> {
   try {
     // Read settings from storage (same key the settings manager uses)
-    const stored = await browser.storage.sync.get("settings");
-    let settings: Settings | null = stored?.settings as Settings ?? null;
-    if (!settings) {
-      const local = await browser.storage.local.get("settings");
-      settings = local?.settings as Settings ?? null;
-    }
+    let settings = await readStoredSettings();
     if (!settings) {
       // No settings stored yet — use the defaults (provider: Ollama)
       settings = DEFAULT_SETTINGS;
@@ -93,6 +103,7 @@ async function loadSettings(): Promise<void> {
     // fill them in, exactly as the settings manager does, so the form never
     // shows "undefined" and saving an unrelated field never fails validation.
     state.settings = backfillDefaults(settings);
+    state.loadedPatterns = state.settings.sitePatterns;
     logger.debug("Settings loaded");
     renderAll();
   } catch (err) {
@@ -328,10 +339,9 @@ async function handleFetchModels(): Promise<void> {
 
   const select = $("ai-model-select") as HTMLSelectElement;
   const btn = $("btn-fetch-models") as HTMLButtonElement;
-  const apiKey = $input("ai-api-key").value.trim();
-
-  // Use stored key if input is empty
-  const effectiveKey = apiKey || "";
+  // Only a key typed into the form is sent: the background supplies the saved
+  // one when this is empty (CF-5.3), because this page never holds the key.
+  const typedKey = $input("ai-api-key").value.trim();
 
   btn.disabled = true;
   select.disabled = true;
@@ -340,33 +350,22 @@ async function handleFetchModels(): Promise<void> {
   const currentModel = $input("ai-model-id").value.trim() || select.value;
 
   try {
-    const endpoint = baseUrl.replace(/\/+$/, "") + "/v1/models";
-    const response = await fetch(endpoint, {
-      method: "GET",
-      headers: effectiveKey
-        ? { Authorization: `Bearer ${effectiveKey}` }
-        : {},
-      signal: AbortSignal.timeout(5000),
-    });
+    const response = await sendToBackground("modelsRequest", { baseUrl, apiKey: typedKey });
 
-    if (!response.ok) {
+    if (!isMessageOfKind(response, "modelsResult") || !response.payload.ok) {
       // Silently fail — user can still type manually
       return;
     }
-
-    const json = await response.json() as { data?: Array<{ id: string }> };
-    const models = json.data ?? [];
+    const models = response.payload.models ?? [];
 
     // Clear existing options (keep the placeholder)
     select.innerHTML = '<option value="">— Select a model —</option>';
 
-    // Sort models alphabetically
-    models.sort((a, b) => a.id.localeCompare(b.id));
-
-    for (const model of models) {
+    // The background returns them already sorted
+    for (const id of models) {
       const option = document.createElement("option");
-      option.value = model.id;
-      option.textContent = model.id;
+      option.value = id;
+      option.textContent = id;
       select.appendChild(option);
     }
 
@@ -618,9 +617,23 @@ async function handleSaveSettings(): Promise<void> {
     return;
   }
 
+  // The sidebar's element picker saves patterns straight through the background,
+  // so merge with what is stored now instead of overwriting it with this page's
+  // snapshot (CF-6).
+  let sitePatterns = state.settings.sitePatterns;
+  try {
+    const latest = await readStoredSettings();
+    if (latest) {
+      sitePatterns = mergeSitePatterns({ loaded: state.loadedPatterns, local: state.settings.sitePatterns, stored: latest.sitePatterns ?? [] });
+    }
+  } catch (err) {
+    logger.warn("Could not re-read stored patterns before saving", err instanceof Error ? err.message : String(err));
+  }
+
   // Build the complete settings object
   const settingsToSave: Settings = {
     ...state.settings,
+    sitePatterns,
     ai: {
       ...state.settings.ai,
       provider,
@@ -662,12 +675,14 @@ async function handleSaveSettings(): Promise<void> {
         logger.warn("Settings saved, but API key save failed");
         showSaveStatus("Settings saved, but storing the API key failed", true);
         state.settings = settingsToSave;
+        state.loadedPatterns = settingsToSave.sitePatterns;
         renderAll();
         return;
       }
     }
 
     state.settings = finalSettings;
+    state.loadedPatterns = finalSettings.sitePatterns;
     logger.debug("Settings saved");
     showSaveStatus("Settings saved", false);
     renderAll();

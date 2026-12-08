@@ -35,6 +35,7 @@ import { createExportManager } from "@background/export/manager";
 import type { ClipboardResult } from "@background/export/manager";
 import { createExtractionService } from "@background/extraction";
 import { createAiClient } from "@background/ai/client";
+import { createModelsService } from "@background/ai/models";
 import type { ExtractionResult } from "@content/extractor/extract";
 import { removeLegacyStorage } from "@background/legacy-cleanup";
 import { createLocalStorageAdapter } from "@shared/storage";
@@ -191,6 +192,9 @@ browser.runtime.onMessage.addListener(
       case "connectionTest":
         return handleConnectionTest(msg as MessageOf<"connectionTest">);
 
+      case "modelsRequest":
+        return handleModelsRequest(msg as MessageOf<"modelsRequest">);
+
       case "patternSave":
         return handlePatternSave(msg as MessageOf<"patternSave">);
 
@@ -282,6 +286,17 @@ async function handleConnectionTest(msg: MessageOf<"connectionTest">): Promise<M
     reason: result.reason,
     detail: result.detail,
   }, msg.requestId);
+}
+
+const modelsService = createModelsService({ getSettings: () => settingsManager.get(), secureStore });
+
+async function handleModelsRequest(msg: MessageOf<"modelsRequest">): Promise<MessageOf<"modelsResult">> {
+  const result = await modelsService.list({ baseUrl: msg.payload.baseUrl, apiKey: msg.payload.apiKey });
+  if (result.ok) {
+    return buildMessage("modelsResult", { ok: true, models: result.models }, msg.requestId);
+  }
+  logger.warn("Model list request failed", result.reason, result.detail);
+  return buildMessage("modelsResult", { ok: false, reason: result.reason }, msg.requestId);
 }
 
 async function handlePatternSave(msg: MessageOf<"patternSave">): Promise<MessageOf<"patternSaveResult">> {

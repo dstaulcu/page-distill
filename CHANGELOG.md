@@ -9,6 +9,10 @@ version heading and publishes them in the release notes.
 
 ## [Unreleased]
 
+### Fixed
+- The model list in Settings now works on hosted services when you've already saved an API key. Before, it stayed empty unless you typed the key again.
+- Saving Settings no longer drops a content area you picked from the sidebar while the Settings page was open.
+
 ## [4.2.1] - 2026-11-29
 
 ### Changed
