@@ -9,6 +9,9 @@ version heading and publishes them in the release notes.
 
 ## [Unreleased]
 
+### Changed
+- The README now starts with what Page Distill does and how to get going, then covers settings, permissions, what data is read and sent, and troubleshooting.
+
 ## [4.2.1] - 2026-11-29
 
 ### Changed
